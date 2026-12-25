@@ -1,0 +1,16 @@
+{
+  "name": "VSH — Neural Future Commerce",
+  "short_name": "VSH",
+  "description": "Discover More. Experience Better. A next-generation digital shopping destination.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAF8",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('vsh-theme');
+        var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = saved ? saved : 'light';
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {}
+    })();
+  </script>
+  <!--SSR_SEO_HEAD-->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="js-reveal bg-[var(--bg)] text-[var(--text)] min-h-screen flex flex-col">
+  <a href="#app" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl vsh-btn-primary text-sm font-medium">Skip to main content</a>
+
+  <!-- Top Promotional Bar -->
+  <div id="promo-bar" class="bg-[#0F1115] dark:bg-[#111827] text-white/95 text-xs py-2 px-4 text-center border-b border-white/10">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 truncate">
+      <span class="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+      <span id="promo-bar-text" class="truncate font-medium tracking-wide">Complimentary Express Shipping on orders above ₹999 · Use code VSHWELCOME for 10% off</span>
+      <a href="/products?flashSale=1" data-link class="hidden sm:inline-flex items-center gap-1 underline underline-offset-2 text-cyan-300 hover:text-cyan-200 ml-2 shrink-0">Explore Flash Drop</a>
+    </div>
+  </div>
+
+  <!-- Sticky Glass Header -->
+  <header id="site-header" class="sticky top-0 z-40 vsh-glass border-b transition-shadow duration-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 md:h-[72px] flex items-center justify-between gap-3 md:gap-6">
+        <!-- Mobile Menu + Brand Logo -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="mobile-menu-btn" type="button" aria-label="Open navigation menu" class="lg:hidden p-2 -ml-2 rounded-xl hover:bg-[var(--surface-muted)] transition">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <a href="/" data-link aria-label="VSH Home" class="flex items-center gap-2.5 group focus-visible:outline-offset-4">
+            <span id="header-logo" class="flex items-center"></span>
+          </a>
+        </div>
+
+        <!-- Global Search Bar with Autocomplete -->
+        <div class="relative flex-1 max-w-xl hidden md:block" id="header-search-wrap">
+          <form id="header-search-form" role="search" class="relative flex items-center">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 text-[var(--text-subtle)] pointer-events-none"></i>
+            <input
+              id="header-search-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Search products, brands, or categories..."
+              aria-label="Search products, brands, or categories"
+              class="w-full h-10 pl-10 pr-20 rounded-full bg-[var(--surface-muted)] border border-[var(--border)] text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:bg-[var(--surface)] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 transition"
+            >
+            <button type="submit" class="absolute right-1.5 h-7 px-3 rounded-full text-xs font-medium bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition">
+              Search
+            </button>
+          </form>
+          <div id="search-suggest-panel" class="hidden absolute left-0 right-0 top-[calc(100%+8px)] vsh-card p-3 z-50 max-h-[70vh] overflow-y-auto shadow-elevated"></div>
+        </div>
+
+        <!-- Right Utility Actions -->
+        <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+          <!-- Theme Toggle -->
+          <button id="theme-toggle-btn" type="button" aria-label="Toggle color theme" title="Switch Light / Dark mode" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--surface-muted)] border border-transparent hover:border-[var(--border)] transition">
+            <i data-lucide="moon" class="w-[18px] h-[18px] dark:hidden"></i>
+            <i data-lucide="sun" class="w-[18px] h-[18px] hidden dark:block text-amber-300"></i>
+          </button>
+
+          <!-- Wishlist -->
+          <a href="/wishlist" data-link aria-label="Wishlist" class="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-[var(--surface-muted)] border border-transparent hover:border-[var(--border)] transition">
+            <i data-lucide="heart" class="w-[18px] h-[18px]"></i>
+            <span id="wishlist-badge" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">0</span>
+          </a>
+
+          <!-- Account Dropdown -->
+          <div class="relative" id="account-menu-wrap">
+            <button id="account-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" class="h-9 px-2.5 sm:px-3 rounded-full flex items-center gap-2 hover:bg-[var(--surface-muted)] border border-transparent hover:border-[var(--border)] transition text-sm font-medium">
+              <i data-lucide="user" class="w-[18px] h-[18px]"></i>
+              <span id="account-btn-label" class="hidden xl:inline max-w-[100px] truncate">Sign In</span>
+            </button>
+            <div id="account-dropdown" role="menu" class="hidden absolute right-0 top-[calc(100%+8px)] w-60 vsh-card p-2 z-50 shadow-elevated"></div>
+          </div>
+
+          <!-- Cart Trigger -->
+          <button id="cart-drawer-btn" type="button" aria-label="Open shopping cart" class="relative h-9 px-3 rounded-full flex items-center gap-2 bg-[var(--text)] text-[var(--bg)] hover:opacity-90 transition text-sm font-medium">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Cart</span>
+            <span id="cart-badge" class="min-w-[20px] h-5 px-1.5 rounded-full bg-blue-600 text-white text-[11px] font-bold flex items-center justify-center tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Row -->
+      <div class="pb-3 md:hidden">
+        <form id="mobile-search-form" role="search" class="relative flex items-center">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3.5 text-[var(--text-subtle)] pointer-events-none"></i>
+          <input id="mobile-search-input" type="search" placeholder="Search 300+ products..." aria-label="Search products" class="w-full h-10 pl-10 pr-4 rounded-full bg-[var(--surface-muted)] border border-[var(--border)] text-sm text-[var(--text)] placeholder:text-[var(--text-subtle)] focus:outline-none focus:border-blue-500">
+        </form>
+      </div>
+    </div>
+
+    <!-- Category Navigation Bar (Desktop) -->
+    <nav aria-label="Primary categories" class="hidden lg:block border-t border-[var(--border)] bg-[var(--surface)]/70">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 h-11 flex items-center justify-between gap-4">
+        <div id="header-cat-nav" class="flex items-center gap-5 overflow-x-auto no-scrollbar text-[13px] font-medium text-[var(--text-muted)]">
+          <a href="/products" data-link class="whitespace-nowrap text-[var(--text)] font-semibold hover:text-blue-600 transition">All Products</a>
+          <a href="/categories" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Categories</a>
+          <a href="/category/smartphones" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Smartphones</a>
+          <a href="/category/laptops" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Laptops</a>
+          <a href="/category/audio-devices" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Audio</a>
+          <a href="/category/watches" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Watches</a>
+          <a href="/category/fashion" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Fashion</a>
+          <a href="/category/footwear" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Footwear</a>
+          <a href="/category/smart-home" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Smart Home</a>
+          <a href="/category/home-and-kitchen" data-link class="whitespace-nowrap hover:text-[var(--text)] transition">Home & Kitchen</a>
+          <a href="/blog" data-link class="whitespace-nowrap hover:text-blue-600 transition">Journal</a>
+        </div>
+        <div class="flex items-center gap-4 shrink-0 text-[12px]">
+          <a href="/products?flashSale=1" data-link class="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:opacity-80">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Flash Deals
+          </a>
+          <a href="/compare" data-link class="inline-flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--text)]">
+            <i data-lucide="scale" class="w-3.5 h-3.5"></i> Compare <span id="nav-compare-count" class="hidden text-blue-600 font-semibold">(0)</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-nav-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Navigation Menu">
+    <div id="mobile-nav-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <aside class="relative w-[84%] max-w-xs h-full bg-[var(--surface)] border-r border-[var(--border)] flex flex-col shadow-elevated">
+      <div class="p-4 border-b border-[var(--border)] flex items-center justify-between">
+        <span id="mobile-drawer-logo"></span>
+        <button id="mobile-nav-close" type="button" aria-label="Close menu" class="p-2 rounded-xl hover:bg-[var(--surface-muted)]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-4 space-y-1 text-sm" id="mobile-nav-links"></div>
+    </aside>
+  </div>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="Shopping Cart">
+    <div id="cart-drawer-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[var(--surface)] border-l border-[var(--border)] flex flex-col shadow-elevated">
+      <div class="px-5 py-4 border-b border-[var(--border)] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-blue-600"></i>
+          <h2 class="font-display font-semibold text-lg">Your Cart</h2>
+          <span id="drawer-cart-count" class="text-xs px-2 py-0.5 rounded-full vsh-surface-muted font-medium tabular-nums">0</span>
+        </div>
+        <button id="cart-drawer-close" type="button" aria-label="Close cart" class="p-2 rounded-xl hover:bg-[var(--surface-muted)]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="cart-drawer-body" class="flex-1 overflow-y-auto p-5"></div>
+      <div id="cart-drawer-footer" class="p-5 border-t border-[var(--border)] bg-[var(--surface-muted)]/50"></div>
+    </aside>
+  </div>
+
+  <!-- Quick View Modal Dialog -->
+  <dialog id="quick-view-dialog" closedby="any" aria-labelledby="qv-title" class="vsh-dialog w-[calc(100%-2rem)] max-w-3xl rounded-3xl p-0 overflow-hidden">
+    <div class="relative">
+      <button type="button" data-dialog-close="quick-view-dialog" aria-label="Close quick view" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[var(--surface)]/90 border border-[var(--border)] flex items-center justify-center hover:bg-[var(--surface-muted)] transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div id="quick-view-content" class="p-5 sm:p-7 max-h-[85vh] overflow-y-auto"></div>
+    </div>
+  </dialog>
+
+  <!-- Main Dynamic Content -->
+  <main id="app" class="flex-1 w-full pb-20 md:pb-0">
+    <!-- Initial Skeleton (replaced immediately by router) -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+      <div class="vsh-skeleton h-[380px] sm:h-[460px] w-full rounded-3xl"></div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="vsh-skeleton h-64"></div>
+        <div class="vsh-skeleton h-64"></div>
+        <div class="vsh-skeleton h-64"></div>
+        <div class="vsh-skeleton h-64"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Compare Tray -->
+  <div id="compare-tray" class="hidden fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-30 vsh-glass border rounded-full px-4 py-2.5 shadow-elevated flex items-center gap-3 text-sm">
+    <i data-lucide="scale" class="w-4 h-4 text-blue-600"></i>
+    <span id="compare-tray-label" class="font-medium whitespace-nowrap">0 selected</span>
+    <a href="/compare" data-link class="px-3.5 py-1.5 rounded-full vsh-btn-primary text-xs font-semibold whitespace-nowrap">Compare Now</a>
+    <button id="compare-clear-btn" type="button" aria-label="Clear compare list" class="p-1 rounded-full hover:bg-[var(--surface-muted)]">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button id="back-to-top" type="button" aria-label="Back to top" class="hidden fixed bottom-24 md:bottom-6 right-5 z-30 w-11 h-11 rounded-full vsh-card flex items-center justify-center shadow-elevated hover:border-blue-500 transition">
+    <i data-lucide="arrow-up" class="w-4 h-4"></i>
+  </button>
+
+  <!-- Editorial Multi-Column Footer -->
+  <footer class="mt-16 border-t border-[var(--border)] bg-[var(--surface)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+        <div class="lg:col-span-4 space-y-4">
+          <div id="footer-logo"></div>
+          <p class="text-sm text-[var(--text-muted)] leading-relaxed max-w-sm">
+            A next-generation digital shopping destination bringing curated electronics, fashion, smart living, and everyday essentials into one calm, fast, trustworthy marketplace.
+          </p>
+          <div class="flex items-center gap-2.5 pt-1">
+            <a href="https://twitter.com/vshcommerce" target="_blank" rel="noopener noreferrer" aria-label="VSH on X" class="w-9 h-9 rounded-full vsh-surface-muted border border-[var(--border)] flex items-center justify-center hover:border-blue-500 transition"><i data-lucide="twitter" class="w-4 h-4"></i></a>
+            <a href="https://instagram.com/vshcommerce" target="_blank" rel="noopener noreferrer" aria-label="VSH on Instagram" class="w-9 h-9 rounded-full vsh-surface-muted border border-[var(--border)] flex items-center justify-center hover:border-blue-500 transition"><i data-lucide="instagram" class="w-4 h-4"></i></a>
+            <a href="https://linkedin.com/company/vshcommerce" target="_blank" rel="noopener noreferrer" aria-label="VSH on LinkedIn" class="w-9 h-9 rounded-full vsh-surface-muted border border-[var(--border)] flex items-center justify-center hover:border-blue-500 transition"><i data-lucide="linkedin" class="w-4 h-4"></i></a>
+            <a href="https://youtube.com/@vshcommerce" target="_blank" rel="noopener noreferrer" aria-label="VSH on YouTube" class="w-9 h-9 rounded-full vsh-surface-muted border border-[var(--border)] flex items-center justify-center hover:border-blue-500 transition"><i data-lucide="youtube" class="w-4 h-4"></i></a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3 text-sm">
+          <h3 class="font-display font-semibold text-sm tracking-tight">Marketplace</h3>
+          <ul class="space-y-2.5 text-[var(--text-muted)]">
+            <li><a href="/products" data-link class="hover:text-[var(--text)] transition">All Products</a></li>
+            <li><a href="/categories" data-link class="hover:text-[var(--text)] transition">Categories</a></li>
+            <li><a href="/products?flashSale=1" data-link class="hover:text-[var(--text)] transition">Flash Sales</a></li>
+            <li><a href="/products?bestseller=1" data-link class="hover:text-[var(--text)] transition">Bestsellers</a></li>
+            <li><a href="/products?newArrival=1" data-link class="hover:text-[var(--text)] transition">New Arrivals</a></li>
+            <li><a href="/compare" data-link class="hover:text-[var(--text)] transition">Compare Products</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3 text-sm">
+          <h3 class="font-display font-semibold text-sm tracking-tight">Company</h3>
+          <ul class="space-y-2.5 text-[var(--text-muted)]">
+            <li><a href="/about" data-link class="hover:text-[var(--text)] transition">About VSH</a></li>
+            <li><a href="/blog" data-link class="hover:text-[var(--text)] transition">VSH Journal</a></li>
+            <li><a href="/contact" data-link class="hover:text-[var(--text)] transition">Contact Us</a></li>
+            <li><a href="/faqs" data-link class="hover:text-[var(--text)] transition">FAQs</a></li>
+            <li><a href="/admin" class="hover:text-blue-600 transition">Admin Portal</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3 text-sm">
+          <h3 class="font-display font-semibold text-sm tracking-tight">Policies</h3>
+          <ul class="space-y-2.5 text-[var(--text-muted)]">
+            <li><a href="/privacy" data-link class="hover:text-[var(--text)] transition">Privacy Policy</a></li>
+            <li><a href="/terms" data-link class="hover:text-[var(--text)] transition">Terms & Conditions</a></li>
+            <li><a href="/returns" data-link class="hover:text-[var(--text)] transition">Return & Refund</a></li>
+            <li><a href="/shipping" data-link class="hover:text-[var(--text)] transition">Shipping Policy</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3 text-sm">
+          <h3 class="font-display font-semibold text-sm tracking-tight">Support</h3>
+          <ul class="space-y-2.5 text-[var(--text-muted)]">
+            <li id="footer-email">concierge@vshcommerce.in</li>
+            <li id="footer-phone">+91 80 4567 8900</li>
+            <li class="text-xs leading-relaxed text-[var(--text-subtle)]">Mon–Sat · 9:00 AM – 8:00 PM IST</li>
+            <li class="pt-1 flex flex-wrap gap-1.5">
+              <span class="px-2 py-0.5 rounded-md border border-[var(--border)] text-[10px] font-semibold">COD Ready</span>
+              <span class="px-2 py-0.5 rounded-md border border-[var(--border)] text-[10px] font-semibold">Razorpay Ready</span>
+              <span class="px-2 py-0.5 rounded-md border border-[var(--border)] text-[10px] font-semibold">SSL Secured</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[var(--text-subtle)]">
+        <p>© 2026 VSH Commerce. All rights reserved. Crafted for Neural Future Commerce.</p>
+        <div class="flex items-center gap-4">
+          <a href="/sitemap.xml" class="hover:text-[var(--text)]">Sitemap</a>
+          <span>Prices inclusive of applicable taxes (INR)</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav aria-label="Mobile quick navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 vsh-glass border-t border-[var(--border)] px-2 py-1.5 flex items-center justify-around text-[11px] font-medium">
+    <a href="/" data-link class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)]"><i data-lucide="home" class="w-5 h-5"></i>Home</a>
+    <a href="/categories" data-link class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)]"><i data-lucide="layout-grid" class="w-5 h-5"></i>Categories</a>
+    <a href="/products" data-link class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)]"><i data-lucide="compass" class="w-5 h-5"></i>Shop</a>
+    <a href="/wishlist" data-link class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)]"><i data-lucide="heart" class="w-5 h-5"></i>Saved</a>
+    <a href="/profile" data-link class="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[var(--text-muted)] hover:text-[var(--text)]"><i data-lucide="user" class="w-5 h-5"></i>Account</a>
+  </nav>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite" class="fixed top-20 right-4 z-[80] flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

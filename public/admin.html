@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('vsh-theme');
+        var theme = saved === 'dark' || saved === 'light' ? saved : 'light';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = saved ? saved : 'light';
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+      } catch (e) {}
+    })();
+  </script>
+  <title>VSH Admin Console — Operations & Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-[var(--bg)] text-[var(--text)] min-h-screen">
+  <div id="admin-root" class="min-h-screen flex items-center justify-center">
+    <div class="vsh-skeleton w-64 h-12 rounded-2xl"></div>
+  </div>
+  <div id="toast-container" aria-live="polite" class="fixed top-6 right-4 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>
