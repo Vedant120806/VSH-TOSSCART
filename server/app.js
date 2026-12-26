@@ -197,10 +197,11 @@ app.get('*', async (req, res, next) => {
 app.use((err, _req, res, _next) => {
   console.error('[server error]', err);
   const status = err.status || 500;
+  const safeConfigCodes = new Set(['DB_NOT_CONFIGURED', 'DB_NOT_PERSISTENT']);
+  const exposeMessage = process.env.NODE_ENV !== 'production' || status < 500 || safeConfigCodes.has(err.code);
   res.status(status).json({
-    error: process.env.NODE_ENV === 'production' && status >= 500
-      ? 'An unexpected server error occurred.'
-      : err.message || 'Server error.',
+    error: exposeMessage ? err.message || 'Server error.' : 'An unexpected server error occurred.',
+    ...(safeConfigCodes.has(err.code) ? { code: err.code } : {}),
   });
 });
 
