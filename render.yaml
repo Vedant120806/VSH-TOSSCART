@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: vsh-marketplace
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        value: file:./data/vsh.db
+      - key: ADMIN_EMAIL
+        value: admin@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional — for guaranteed persistence across Render Free tier restarts/redeploys:
+      # Uncomment below and paste your Turso credentials in the Render dashboard.
+      # - key: TURSO_AUTH_TOKEN
+      #   sync: false
+      # - key: SITE_URL
+      #   sync: false
+      # - key: ALLOWED_ORIGINS
+      #   sync: false

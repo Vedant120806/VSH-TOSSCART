@@ -7,6 +7,7 @@ const router = express.Router();
 async function getSiteBase(req) {
   const row = await queryOne(`SELECT setting_value FROM website_settings WHERE setting_key = 'seo_canonical_base'`);
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
+  if (process.env.RENDER_EXTERNAL_URL) return process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '');
   if (row?.setting_value && !row.setting_value.includes('localhost')) return row.setting_value.replace(/\/$/, '');
   const proto = (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
   const host = (req.get('x-forwarded-host') || req.get('host') || 'localhost:3000').split(',')[0].trim();

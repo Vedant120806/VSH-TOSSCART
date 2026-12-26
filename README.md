@@ -153,6 +153,23 @@ npm run db:reset
 
 ---
 
+## One-Click Deployment on Render.com (Zero Turso Required)
+
+This repository includes a ready-to-use [`render.yaml`](render.yaml) Blueprint. On startup, [`server/index.js`](server/index.js) automatically binds to `0.0.0.0:$PORT`, runs database migrations, and seeds all **19 categories, 323 products, 3 blogs, banners, coupons, and sample orders** if the database is empty.
+
+1. Go to **https://dashboard.render.com** → **New +** → **Blueprint** (or **Web Service**).
+2. Connect your GitHub repository: `Vedant120806/VSH-TOSSCART` (`main` branch).
+3. Render automatically detects `render.yaml`:
+   - **Build Command:** `npm install && npm run build`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+4. Add your `ADMIN_PASSWORD` environment variable in Render (or leave blank on first boot to let VSH generate a one-time random password printed once in Render's Logs tab).
+5. Click **Create Web Service** — your storefront and `/admin` console go live automatically!
+
+> **Persistence Tip:** On Render's **Free** tier, local SQLite files (`./data/vsh.db`) reset on redeploy/restart (catalog auto-re-seeds immediately). To keep customer accounts and orders permanently across restarts, either attach a **Render Persistent Disk** mounted at `/data` (setting `DATABASE_URL=file:/data/vsh.db`) or set a remote **Turso** `DATABASE_URL` + `TURSO_AUTH_TOKEN`.
+
+---
+
 ## Production Deployment on Vercel
 
 1. **Create a Persistent Turso (libSQL) Database:**

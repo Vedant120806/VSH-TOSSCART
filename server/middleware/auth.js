@@ -188,6 +188,9 @@ function csrfOriginCheck(req, res, next) {
     if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
       allowed.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/$/, '')}`);
     }
+    if (process.env.RENDER_EXTERNAL_URL) {
+      allowed.add(process.env.RENDER_EXTERNAL_URL.replace(/\/$/, ''));
+    }
     if (process.env.SITE_URL) allowed.add(process.env.SITE_URL.replace(/\/$/, ''));
     if (!isProd()) {
       allowed.add('http://localhost:3000');

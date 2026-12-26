@@ -64,6 +64,7 @@ app.use(
       if (allowedOrigins.includes(origin)) return cb(null, true);
       if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) return cb(null, true);
       if (process.env.VERCEL_PROJECT_PRODUCTION_URL && origin === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) return cb(null, true);
+      if (process.env.RENDER_EXTERNAL_URL && origin === process.env.RENDER_EXTERNAL_URL.replace(/\/$/, '')) return cb(null, true);
       if (process.env.SITE_URL && origin === process.env.SITE_URL.replace(/\/$/, '')) return cb(null, true);
       return cb(null, false);
     },
@@ -83,7 +84,9 @@ app.get('/api/health', (_req, res) => {
     ok,
     service: 'VSH Marketplace API',
     env: process.env.NODE_ENV || 'development',
+    platform: process.env.VERCEL ? 'vercel' : process.env.RENDER ? 'render' : 'node',
     vercel: Boolean(process.env.VERCEL),
+    render: Boolean(process.env.RENDER),
     database: db,
     sessionSecretConfigured: Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16),
     timestamp: new Date().toISOString(),
