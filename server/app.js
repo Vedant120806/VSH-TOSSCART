@@ -7,7 +7,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 
-const { ensureDbReady } = require('./db');
+const { ensureDbReady, getDbStatus } = require('./db');
 const { csrfOriginCheck } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
 const catalogRoutes = require('./routes/catalog');
@@ -16,7 +16,9 @@ const adminRoutes = require('./routes/admin');
 const { seoRouter, buildRouteSeo } = require('./routes/seo');
 
 const app = express();
-const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+const PUBLIC_DIR = fs.existsSync(path.resolve(process.cwd(), 'public'))
+  ? path.resolve(process.cwd(), 'public')
+  : path.resolve(__dirname, '..', 'public');
 
 // Trust Vercel / reverse proxy headers for secure cookies & rate limiting
 app.set('trust proxy', 1);
@@ -60,6 +62,9 @@ app.use(
       if (!origin) return cb(null, true);
       if (process.env.NODE_ENV !== 'production') return cb(null, true);
       if (allowedOrigins.includes(origin)) return cb(null, true);
+      if (process.env.VERCEL_URL && origin === `https://${process.env.VERCEL_URL}`) return cb(null, true);
+      if (process.env.VERCEL_PROJECT_PRODUCTION_URL && origin === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) return cb(null, true);
+      if (process.env.SITE_URL && origin === process.env.SITE_URL.replace(/\/$/, '')) return cb(null, true);
       return cb(null, false);
     },
     credentials: true,
@@ -70,8 +75,24 @@ app.use(express.json({ limit: '6mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 app.use(cookieParser());
 
+// Health endpoint (runs BEFORE DB guard so diagnostics work even if Turso env is missing)
+app.get('/api/health', (_req, res) => {
+  const db = getDbStatus();
+  const ok = db.configured;
+  res.status(ok ? 200 : 503).json({
+    ok,
+    service: 'VSH Marketplace API',
+    env: process.env.NODE_ENV || 'development',
+    vercel: Boolean(process.env.VERCEL),
+    database: db,
+    sessionSecretConfigured: Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 16),
+    timestamp: new Date().toISOString(),
+  });
+});
+
 // Ensure DB pragma / readiness on cold start (serverless-safe)
-app.use(async (_req, _res, next) => {
+app.use(async (req, _res, next) => {
+  if (/\.(css|js|jpg|jpeg|png|webp|svg|ico|json|woff2?)$/i.test(req.path)) return next();
   try {
     await ensureDbReady();
     next();
@@ -87,16 +108,6 @@ const apiLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Rate limit exceeded. Please slow down and try again shortly.' },
-});
-
-// Health endpoint
-app.get('/api/health', (_req, res) => {
-  res.json({
-    ok: true,
-    service: 'VSH Marketplace API',
-    env: process.env.NODE_ENV || 'development',
-    timestamp: new Date().toISOString(),
-  });
 });
 
 // API Routes with CSRF Origin defense
@@ -174,7 +185,8 @@ app.get('*', async (req, res, next) => {
   try {
     const isKnown = KNOWN_STORE_PATTERNS.some((re) => re.test(req.path));
     const { metaHtml, statusCode } = await buildRouteSeo(req);
-    const html = getIndexTemplate().replace('<!--SSR_SEO_HEAD-->', metaHtml);
+    const tpl = getIndexTemplate();
+    const html = tpl.replace(/<!--SSR_SEO_HEAD_START-->[\s\S]*?<!--SSR_SEO_HEAD_END-->/, metaHtml);
     res.status(isKnown ? statusCode : 404).type('html').send(html);
   } catch (err) {
     next(err);

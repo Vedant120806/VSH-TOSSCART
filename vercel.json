@@ -5,7 +5,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "includeFiles": "server/**"
+      "includeFiles": "{server/**,public/index.html,public/admin.html}"
     }
   },
   "rewrites": [
@@ -14,12 +14,7 @@
     { "source": "/robots.txt", "destination": "/api/index.js" },
     { "source": "/admin", "destination": "/api/index.js" },
     { "source": "/admin/(.*)", "destination": "/api/index.js" },
-    { "source": "/images/(.*)", "destination": "/images/$1" },
-    { "source": "/css/(.*)", "destination": "/css/$1" },
-    { "source": "/js/(.*)", "destination": "/js/$1" },
-    { "source": "/favicon.svg", "destination": "/favicon.svg" },
-    { "source": "/manifest.json", "destination": "/manifest.json" },
-    { "source": "/(.*)", "destination": "/api/index.js" }
+    { "source": "/((?!css/|js/|images/|favicon\\.svg|manifest\\.json).*)", "destination": "/api/index.js" }
   ],
   "headers": [
     {

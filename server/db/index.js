@@ -6,12 +6,37 @@ const { createClient } = require('@libsql/client');
 let client = null;
 let initPromise = null;
 
-function getDbConfig() {
-  const url = process.env.DATABASE_URL || 'file:./data/vsh.db';
-  const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
+const isServerless = () => Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-  if (url.startsWith('file:')) {
-    const filePart = url.slice(5);
+function getDbConfig() {
+  const rawUrl = (process.env.DATABASE_URL || '').trim();
+  const authToken = (process.env.TURSO_AUTH_TOKEN || '').trim() || undefined;
+
+  if (!rawUrl) {
+    if (isServerless()) {
+      const err = new Error(
+        'DATABASE_URL is not configured on Vercel. Create a Turso/libSQL database, set DATABASE_URL and TURSO_AUTH_TOKEN in Vercel Environment Variables, then run `npm run db:setup`.'
+      );
+      err.status = 503;
+      err.code = 'DB_NOT_CONFIGURED';
+      throw err;
+    }
+    const resolved = path.resolve(process.cwd(), 'data/vsh.db');
+    const dir = path.dirname(resolved);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    return { url: `file:${resolved.replace(/\\/g, '/')}`, authToken: undefined };
+  }
+
+  if (rawUrl.startsWith('file:')) {
+    if (isServerless()) {
+      const err = new Error(
+        'Local file SQLite (DATABASE_URL=file:...) is not persistent on Vercel serverless functions. Use a remote Turso/libSQL URL (libsql://...) in Vercel Environment Variables.'
+      );
+      err.status = 503;
+      err.code = 'DB_NOT_PERSISTENT';
+      throw err;
+    }
+    const filePart = rawUrl.slice(5);
     const resolved = path.isAbsolute(filePart)
       ? filePart
       : path.resolve(process.cwd(), filePart);
@@ -21,7 +46,25 @@ function getDbConfig() {
     }
     return { url: `file:${resolved.replace(/\\/g, '/')}`, authToken };
   }
-  return { url, authToken };
+
+  return { url: rawUrl, authToken };
+}
+
+function getDbStatus() {
+  const rawUrl = (process.env.DATABASE_URL || '').trim();
+  if (!rawUrl) {
+    return {
+      configured: !isServerless(),
+      mode: isServerless() ? 'missing-turso-env' : 'local-sqlite-default',
+      persistent: !isServerless(),
+    };
+  }
+  const isRemote = rawUrl.startsWith('libsql://') || rawUrl.startsWith('https://') || rawUrl.startsWith('http://');
+  return {
+    configured: isRemote || !isServerless(),
+    mode: isRemote ? 'turso-libsql' : 'local-sqlite',
+    persistent: isRemote || !isServerless(),
+  };
 }
 
 function getClient() {
@@ -106,6 +149,7 @@ async function ensureDbReady() {
 
 module.exports = {
   getClient,
+  getDbStatus,
   query,
   queryOne,
   execute,

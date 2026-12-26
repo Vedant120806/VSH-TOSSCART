@@ -178,10 +178,16 @@ function csrfOriginCheck(req, res, next) {
         .map((s) => s.trim())
         .filter(Boolean)
     );
-    const hostOrigin = `${req.protocol}://${req.get('host')}`;
-    const httpsHostOrigin = `https://${req.get('host')}`;
-    allowed.add(hostOrigin);
-    allowed.add(httpsHostOrigin);
+    const proto = (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
+    const host = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+    if (host) {
+      allowed.add(`${proto}://${host}`);
+      allowed.add(`https://${host}`);
+    }
+    if (process.env.VERCEL_URL) allowed.add(`https://${process.env.VERCEL_URL.replace(/\/$/, '')}`);
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+      allowed.add(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/$/, '')}`);
+    }
     if (process.env.SITE_URL) allowed.add(process.env.SITE_URL.replace(/\/$/, ''));
     if (!isProd()) {
       allowed.add('http://localhost:3000');
