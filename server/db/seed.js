@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { queryOne, query, execute } = require('./index');
+const { queryOne, query, execute, batch } = require('./index');
 const { migrate } = require('./migrate');
 const { hashPassword, formatOrderNumber } = require('../utils/security');
 const {
@@ -124,37 +124,36 @@ async function seed() {
       );
       const productId = res.lastInsertRowid;
 
+      const childStatements = [];
       for (let imgIdx = 0; imgIdx < p.images.length; imgIdx++) {
         const img = p.images[imgIdx];
-        await execute(
-          `INSERT INTO product_images (product_id, image_url, alt_text, sort_order, is_primary)
-           VALUES (?, ?, ?, ?, ?)`,
-          [productId, img.url, img.alt, imgIdx, img.is_primary]
-        );
+        childStatements.push({
+          sql: `INSERT INTO product_images (product_id, image_url, alt_text, sort_order, is_primary) VALUES (?, ?, ?, ?, ?)`,
+          args: [productId, img.url, img.alt, imgIdx, img.is_primary],
+        });
       }
 
       for (let sIdx = 0; sIdx < p.specs.length; sIdx++) {
         const sp = p.specs[sIdx];
-        await execute(
-          `INSERT INTO product_specifications (product_id, spec_key, spec_value, sort_order)
-           VALUES (?, ?, ?, ?)`,
-          [productId, sp.spec_key, sp.spec_value, sIdx]
-        );
+        childStatements.push({
+          sql: `INSERT INTO product_specifications (product_id, spec_key, spec_value, sort_order) VALUES (?, ?, ?, ?)`,
+          args: [productId, sp.spec_key, sp.spec_value, sIdx],
+        });
       }
 
       for (const rev of p.reviews) {
-        await execute(
-          `INSERT INTO reviews (product_id, user_id, reviewer_name, rating, title, comment, is_verified_purchase, is_approved)
-           VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
-          [productId, customerIds[0]?.id || null, rev.reviewer_name, rev.rating, rev.title, rev.comment, rev.is_verified_purchase]
-        );
+        childStatements.push({
+          sql: `INSERT INTO reviews (product_id, user_id, reviewer_name, rating, title, comment, is_verified_purchase, is_approved) VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
+          args: [productId, customerIds[0]?.id || null, rev.reviewer_name, rev.rating, rev.title, rev.comment, rev.is_verified_purchase],
+        });
       }
 
-      await execute(
-        `INSERT INTO inventory_logs (product_id, change_amount, previous_stock, new_stock, reason, admin_id)
-         VALUES (?, ?, 0, ?, 'Initial catalog seed', ?)`,
-        [productId, p.stock_quantity, p.stock_quantity, adminId]
-      );
+      childStatements.push({
+        sql: `INSERT INTO inventory_logs (product_id, change_amount, previous_stock, new_stock, reason, admin_id) VALUES (?, ?, 0, ?, 'Initial catalog seed', ?)`,
+        args: [productId, p.stock_quantity, p.stock_quantity, adminId],
+      });
+
+      await batch(childStatements);
     }
     console.log(`[seed] Seeded ${products.length} products with images, specs, reviews & inventory logs.`);
   } else {

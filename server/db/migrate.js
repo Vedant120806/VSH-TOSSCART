@@ -411,8 +411,16 @@ const SCHEMA_STATEMENTS = [
 
 async function migrate() {
   const db = getClient();
-  for (const sql of SCHEMA_STATEMENTS) {
-    await db.execute(sql);
+  const isRemote = (process.env.DATABASE_URL || '').startsWith('libsql://') || (process.env.DATABASE_URL || '').startsWith('https://');
+  if (isRemote && typeof db.batch === 'function') {
+    await db.batch(
+      SCHEMA_STATEMENTS.filter((s) => !s.trim().toUpperCase().startsWith('PRAGMA')).map((sql) => ({ sql, args: [] })),
+      'write'
+    );
+  } else {
+    for (const sql of SCHEMA_STATEMENTS) {
+      await db.execute(sql);
+    }
   }
   console.log(`[migrate] Applied ${SCHEMA_STATEMENTS.length} schema & index statements successfully.`);
 }

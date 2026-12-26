@@ -131,8 +131,13 @@ async function transaction(fn) {
 }
 
 async function ensureForeignKeys() {
-  const db = getClient();
-  await db.execute('PRAGMA foreign_keys = ON');
+  try {
+    const db = getClient();
+    await db.execute('PRAGMA foreign_keys = ON');
+  } catch (err) {
+    // Some serverless Turso/HTTP proxies reject standalone PRAGMA; queries remain safe.
+    console.warn('[db] PRAGMA foreign_keys warning:', err.message);
+  }
 }
 
 async function ensureDbReady() {
